@@ -7,6 +7,7 @@ on:
     tags:
       - '*/*'
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,29 +30,77 @@ jobs:
       - name: Verify generated catalogs and previews
         run: npm run check
 
-  pages:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  prepare-pages:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     needs: validate
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      ready: ${{ steps.cfg.outcome == 'success' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Configure GitHub Pages
+        id: cfg
+        continue-on-error: true
         uses: actions/configure-pages@v5
 
+      - name: Notice when Pages is not enabled yet
+        if: steps.cfg.outcome != 'success'
+        shell: bash
+        run: |
+          {
+            echo "### GitHub Pages 尚未启用 / GitHub Pages Not Enabled Yet"
+            echo ""
+            echo "请前往仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**，"
+            echo "然后重新运行 **Workshop CI & Pages**（点击 Run workflow）即可发布静态门户。"
+            echo ""
+            echo "Open **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**, then re-run **Workshop CI & Pages**."
+            echo ""
+            echo "当前 `raw.githubusercontent.com` 订阅源已正常在线，客户端可直接使用。"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Stage clean _site artifact
+        if: steps.cfg.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site/games
+          cp .nojekyll index.html catalog.json _site/
+          cp -r assets _site/assets
+          for dir in games/*; do
+            name="$(basename "${dir}")"
+            if [[ ! -d "${dir}" || "${name}" == _* || "${name}" == .* ]]; then
+              continue
+            fi
+            cp -r "${dir}" "_site/games/${name}"
+          done
+
       - name: Upload Pages artifact
+        if: steps.cfg.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
+  deploy-pages:
+    if: needs.prepare-pages.outputs.ready == 'true'
+    needs: prepare-pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
