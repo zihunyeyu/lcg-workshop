@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "game": "arkham-horror-lcg",
+  "source": {
+    "id": "lcg-workshop.arkham-horror-lcg",
+    "name": "LCG Workshop · Arkham Horror LCG"
+  },
+  "updatedAt": "2026-12-19T19:52:15.725Z",
+  "mirrors": [
+    "https://raw.githubusercontent.com/zihunyeyu/lcg-workshop/main/games/arkham-horror-lcg/",
+    "https://zihunyeyu.github.io/lcg-workshop/games/arkham-horror-lcg/"
+  ],
+  "packs": [
+    {
+      "id": "bangdream-avemujica",
+      "title": {
+        "zh": "Ave Mujica 调查员自制包",
+        "en": "Ave Mujica Homebrew Investigator Pack"
+      },
+      "author": "LCG Workshop Community",
+      "description": {
+        "zh": "以 Ave Mujica 乐队为主题的诡镇奇谈 LCG 社区自制调查员卡图与肖像资源包。",
+        "en": "Community-made Ave Mujica themed investigator card art and portrait pack for Arkham Horror LCG."
+      },
+      "kind": "investigator",
+      "mount": "homebrew/bangdream-avemujica",
+      "version": "0.2.0",
+      "digest": "sha256:0b650bcde1061f3c14126d8913ad00b0e04183583770333a57c9a33d28333f19",
+      "fileSha256": "sha256:7615d198632b3b1d2c550c81ac61b15f23c5a3c1a2c63f821dee6c43cdf7ef7d",
+      "size": 14892983,
+      "fileCount": 78,
+      "download": "packs/bangdream-avemujica.pack",
+      "cover": "previews/bangdream-avemujica/covers/bangdream-avemujica.webp",
+      "portraits": [
+        "previews/bangdream-avemujica/portraits/001.jpg",
+        "previews/bangdream-avemujica/portraits/006.jpg",
+        "previews/bangdream-avemujica/portraits/009.jpg",
+        "previews/bangdream-avemujica/portraits/012.jpg",
+        "previews/bangdream-avemujica/portraits/015.jpg",
+        "previews/bangdream-avemujica/portraits/019.jpg"
+      ],
+      "previews": [
+        "previews/bangdream-avemujica/covers/bangdream-avemujica.webp",
+        "previews/bangdream-avemujica/portraits/001.jpg",
+        "previews/bangdream-avemujica/portraits/006.jpg",
+        "previews/bangdream-avemujica/portraits/009.jpg",
+        "previews/bangdream-avemujica/portraits/012.jpg",
+        "previews/bangdream-avemujica/portraits/015.jpg",
+        "previews/bangdream-avemujica/portraits/019.jpg",
+        "previews/bangdream-avemujica/cards/001.avif"
+      ],
+      "tags": [
+        "investigator",
+        "homebrew",
+        "bang-dream",
+        "ave-mujica",
+        "zh-CN"
+      ]
+    },
+    {
+      "id": "bangdream-mygo",
+      "title": {
+        "zh": "MyGO!!!!! 调查员自制包",
+        "en": "MyGO!!!!! Homebrew Investigator Pack"
+      },
+      "author": "LCG Workshop Community",
+      "description": {
+        "zh": "以 MyGO!!!!! 乐队为主题的诡镇奇谈 LCG 社区自制调查员卡图与肖像资源包。",
+        "en": "Community-made MyGO!!!!! themed investigator card art and portrait pack for Arkham Horror LCG."
+      },
+      "kind": "investigator",
+      "mount": "homebrew/bangdream-mygo",
+      "version": "0.2.0",
+      "digest": "sha256:05a487cf5b96a3350a5914850b123480405aa01386252ae27ba93298a86315ea",
+      "fileSha256": "sha256:3ed8235b5a4233a437cb789d8856080046e4f12badd98a53b38947d151940a57",
+      "size": 12096736,
+      "fileCount": 64,
+      "download": "packs/bangdream-mygo.pack",
+      "cover": "previews/bangdream-mygo/covers/bangdream-mygo.jpg",
+      "portraits": [
+        "previews/bangdream-mygo/portraits/001.jpg",
+        "previews/bangdream-mygo/portraits/004.jpg",
+        "previews/bangdream-mygo/portraits/007.jpg",
+        "previews/bangdream-mygo/portraits/010.jpg",
+        "previews/bangdream-mygo/portraits/013.jpg",
+        "previews/bangdream-mygo/portraits/016.jpg"
+      ],
+      "previews": [
+        "previews/bangdream-mygo/covers/bangdream-mygo.jpg",
+        "previews/bangdream-mygo/portraits/001.jpg",
+        "previews/bangdream-mygo/portraits/004.jpg",
+        "previews/bangdream-mygo/portraits/007.jpg",
+        "previews/bangdream-mygo/portraits/010.jpg",
+        "previews/bangdream-mygo/portraits/013.jpg",
+        "previews/bangdream-mygo/portraits/016.jpg",
+        "previews/bangdream-mygo/cards/001.avif"
+      ],
+      "tags": [
+        "investigator",
+        "homebrew",
+        "bang-dream",
+        "mygo",
+        "zh-CN"
+      ]
+    },
+    {
+      "id": "player-card-ex-pack",
+      "title": {
+        "zh": "玩家扩展卡自制包",
+        "en": "Player Card EX Homebrew Pack"
+      },
+      "author": "LCG Workshop Community",
+      "description": {
+        "zh": "社区自制的玩家扩展卡牌与肖像资源包，补充额外的调查员与构筑素材。",
+        "en": "Community-made supplemental player card and portrait asset pack for homebrew deckbuilding."
+      },
+      "kind": "investigator",
+      "mount": "homebrew/player-card-ex-pack",
+      "version": "0.2.0",
+      "digest": "sha256:28522896e823efe57ef0f5d984259cae29737e9dc204ef97af5152f979491c03",
+      "fileSha256": "sha256:ea635a81b3401537f1ad5a42b2c689d51dc8422769167a020c1cc2b89be06c23",
+      "size": 2324892,
+      "fileCount": 10,
+      "download": "packs/player-card-ex-pack.pack",
+      "cover": "previews/player-card-ex-pack/portraits/004.jpg",
+      "coverPosition": "50% 18%",
+      "portraits": [
+        "previews/player-card-ex-pack/portraits/004.jpg"
+      ],
+      "previews": [
+        "previews/player-card-ex-pack/portraits/004.jpg",
+        "previews/player-card-ex-pack/cards/001.avif",
+        "previews/player-card-ex-pack/cards/002.avif",
+        "previews/player-card-ex-pack/cards/003.avif",
+        "previews/player-card-ex-pack/cards/004.avif",
+        "previews/player-card-ex-pack/cards/004b.avif",
+        "previews/player-card-ex-pack/cards/005.avif",
+        "previews/player-card-ex-pack/cards/005b.avif"
+      ],
+      "tags": [
+        "player-cards",
+        "homebrew",
+        "expansion",
+        "zh-CN"
+      ]
+    }
+  ],
+  "logic": []
+}

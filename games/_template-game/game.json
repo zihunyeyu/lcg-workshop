@@ -1,0 +1,22 @@
+{
+  "slug": "marvel-champions-lcg",
+  "title": {
+    "zh": "漫威冠军 LCG（示例模板）",
+    "en": "Marvel Champions: The Card Game (Template)"
+  },
+  "description": {
+    "zh": "通用资源包频道模板，复制此目录并重命名为目标游戏 slug 即可接入新游戏。",
+    "en": "Generic pack channel template. Copy this directory and rename it to your game slug to onboard a new game."
+  },
+  "adapter": "generic-pack-v1",
+  "source": {
+    "id": "lcg-workshop.marvel-champions-lcg",
+    "name": "LCG Workshop · Marvel Champions LCG"
+  },
+  "extensions": [".pack", ".zip"],
+  "mirrors": [
+    "https://raw.githubusercontent.com/zihunyeyu/lcg-workshop/main/games/marvel-champions-lcg/",
+    "https://zihunyeyu.github.io/lcg-workshop/games/marvel-champions-lcg/"
+  ],
+  "tags": ["template", "homebrew"]
+}

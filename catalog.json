@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "title": {
+    "zh": "LCG 社区创意工坊",
+    "en": "LCG Community Workshop"
+  },
+  "updatedAt": "2026-12-19T19:52:15.725Z",
+  "games": [
+    {
+      "slug": "arkham-horror-lcg",
+      "title": {
+        "zh": "诡镇奇谈 LCG",
+        "en": "Arkham Horror: The Card Game"
+      },
+      "description": {
+        "zh": "面向 ArkhamCore / ArkhamDesktop 的自制调查员与扩展资源工坊频道。",
+        "en": "Community homebrew investigator and asset packs for ArkhamCore / ArkhamDesktop."
+      },
+      "adapter": "arkham-pack-v1",
+      "feed": "games/arkham-horror-lcg/workshop.json",
+      "mirrors": [
+        "https://raw.githubusercontent.com/zihunyeyu/lcg-workshop/main/games/arkham-horror-lcg/",
+        "https://zihunyeyu.github.io/lcg-workshop/games/arkham-horror-lcg/"
+      ],
+      "packCount": 3,
+      "logicCount": 0,
+      "cover": "games/arkham-horror-lcg/previews/bangdream-avemujica/covers/bangdream-avemujica.webp",
+      "tags": [
+        "arkham-horror-lcg",
+        "homebrew",
+        "zh-CN"
+      ],
+      "updatedAt": "2026-12-19T19:52:15.725Z"
+    }
+  ]
+}

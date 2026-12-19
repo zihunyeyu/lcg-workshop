@@ -1,0 +1,11 @@
+{
+  "name": "lcg-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-all.mjs",
+    "check": "node tools/build-all.mjs --check",
+    "test": "node --test tests/build-all.test.mjs"
+  }
+}

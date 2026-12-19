@@ -1,0 +1,40 @@
+{
+  "packs": {
+    "bangdream-avemujica": {
+      "title": {
+        "zh": "Ave Mujica 调查员自制包",
+        "en": "Ave Mujica Homebrew Investigator Pack"
+      },
+      "author": "LCG Workshop Community",
+      "description": {
+        "zh": "以 Ave Mujica 乐队为主题的诡镇奇谈 LCG 社区自制调查员卡图与肖像资源包。",
+        "en": "Community-made Ave Mujica themed investigator card art and portrait pack for Arkham Horror LCG."
+      },
+      "tags": ["investigator", "homebrew", "bang-dream", "ave-mujica", "zh-CN"]
+    },
+    "bangdream-mygo": {
+      "title": {
+        "zh": "MyGO!!!!! 调查员自制包",
+        "en": "MyGO!!!!! Homebrew Investigator Pack"
+      },
+      "author": "LCG Workshop Community",
+      "description": {
+        "zh": "以 MyGO!!!!! 乐队为主题的诡镇奇谈 LCG 社区自制调查员卡图与肖像资源包。",
+        "en": "Community-made MyGO!!!!! themed investigator card art and portrait pack for Arkham Horror LCG."
+      },
+      "tags": ["investigator", "homebrew", "bang-dream", "mygo", "zh-CN"]
+    },
+    "player-card-ex-pack": {
+      "title": {
+        "zh": "玩家扩展卡自制包",
+        "en": "Player Card EX Homebrew Pack"
+      },
+      "author": "LCG Workshop Community",
+      "description": {
+        "zh": "社区自制的玩家扩展卡牌与肖像资源包，补充额外的调查员与构筑素材。",
+        "en": "Community-made supplemental player card and portrait asset pack for homebrew deckbuilding."
+      },
+      "tags": ["player-cards", "homebrew", "expansion", "zh-CN"]
+    }
+  }
+}

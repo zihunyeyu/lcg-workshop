@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LCG 社区创意工坊 · LCG Community Workshop</title>
+    <meta
+      name="description"
+      content="多游戏可扩展的 LCG 社区自制资源包创意工坊，提供订阅链接、预览图与 SHA-256 校验信息。"
+    />
+    <link rel="stylesheet" href="./assets/portal.css" />
+  </head>
+  <body>
+    <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-glow--side" aria-hidden="true"></div>
+
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero__eyebrow">Moonlit Archive · Homebrew Only</div>
+        <h1 class="hero__title" id="site-title">LCG 社区创意工坊</h1>
+        <p class="hero__subtitle" id="site-subtitle">
+          LCG Community Workshop — 自制调查员、卡图与扩展资源包统一订阅站
+        </p>
+        <div class="hero__meta">
+          <span class="meta-pill" id="meta-games">0 Games</span>
+          <span class="meta-pill" id="meta-packs">0 Packs</span>
+          <span class="meta-pill" id="meta-updated">Updated —</span>
+        </div>
+      </header>
+
+      <nav class="game-tabs" id="game-tabs" aria-label="游戏频道 / Game Channels"></nav>
+
+      <main id="content">
+        <section class="channel-card" id="channel-header" hidden>
+          <div class="channel-card__info">
+            <h2 class="channel-card__title" id="channel-title"></h2>
+            <p class="channel-card__desc" id="channel-desc"></p>
+            <div class="tag-row" id="channel-tags"></div>
+          </div>
+
+          <div class="subscribe-box">
+            <div class="subscribe-box__label">订阅地址 / Subscription Feeds (workshop.json)</div>
+            <div class="mirror-list" id="mirror-list"></div>
+          </div>
+        </section>
+
+        <section class="pack-grid" id="pack-grid" aria-live="polite"></section>
+      </main>
+
+      <footer class="footer">
+        <p>
+          仅分发社区自制与 DIY 资源包 · 不含官方受版权保护卡图 · 所有包均通过 SHA-256 与 CRC32 校验
+        </p>
+        <p class="footer__links">
+          <a href="./catalog.json">catalog.json</a>
+          <span>·</span>
+          <a href="./CONTENT-POLICY.md">CONTENT-POLICY.md</a>
+          <span>·</span>
+          <a href="https://github.com/zihunyeyu/lcg-workshop" target="_blank" rel="noreferrer">
+            GitHub Repository
+          </a>
+        </p>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./assets/portal.js"></script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "packs": {
+    "example-pack": {
+      "title": {
+        "zh": "示例自制资源包",
+        "en": "Example Homebrew Pack"
+      },
+      "author": "Your Name",
+      "description": {
+        "zh": "在这里填写资源包的中文说明。",
+        "en": "Describe your homebrew pack here."
+      },
+      "version": "0.1.0",
+      "kind": "pack",
+      "tags": ["homebrew", "example"]
+    }
+  }
+}
