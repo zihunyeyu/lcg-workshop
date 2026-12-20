@@ -35,6 +35,24 @@
         "en": "Community-made supplemental player card and portrait asset pack for homebrew deckbuilding."
       },
       "tags": ["player-cards", "homebrew", "expansion", "zh-CN"]
+    },
+    "altart.anofelis-investigators-zh": {
+      "title": {
+        "zh": "Anofelis 调查员异画 · 简中",
+        "en": "Anofelis Investigators · Chinese"
+      },
+      "author": "Anofelis",
+      "description": {
+        "zh": "经授权公开分发的非官方社区异画包。收录 Anofelis 绘制的 88 个调查员编号、91 个异画版本和 180 个简中卡面。原画来源 https://anofelis.com/gallery，作者说明 https://anofelis.com/about。卡框、角色和原卡文的权利归 Fantasy Flight Games 及相应权利人所有。 可下载供个人牌桌使用。公开提供下载不授予再分发许可。",
+        "en": "Unofficial community alternate-art pack published with permission. Includes 88 investigator card IDs, 91 variants, and 180 Chinese card faces featuring artwork by Anofelis. Artwork: https://anofelis.com/gallery. Artist: https://anofelis.com/about. Rights to the card frames, characters, and original card text remain with Fantasy Flight Games and their respective rights holders. Available for personal tabletop use. Public download does not grant redistribution rights."
+      },
+      "tags": [
+        "alt-art",
+        "investigator",
+        "homebrew",
+        "zh-CN",
+        "anofelis"
+      ]
     }
   }
 }

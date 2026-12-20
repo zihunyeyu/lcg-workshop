@@ -5,12 +5,51 @@
     "id": "lcg-workshop.arkham-horror-lcg",
     "name": "LCG Workshop · Arkham Horror LCG"
   },
-  "updatedAt": "2026-12-19T19:52:15.725Z",
+  "updatedAt": "2026-12-20T22:26:56.853Z",
   "mirrors": [
     "https://raw.githubusercontent.com/zihunyeyu/lcg-workshop/main/games/arkham-horror-lcg/",
     "https://zihunyeyu.github.io/lcg-workshop/games/arkham-horror-lcg/"
   ],
   "packs": [
+    {
+      "id": "altart.anofelis-investigators-zh",
+      "title": {
+        "zh": "Anofelis 调查员异画 · 简中",
+        "en": "Anofelis Investigators · Chinese"
+      },
+      "author": "Anofelis",
+      "description": {
+        "zh": "经授权公开分发的非官方社区异画包。收录 Anofelis 绘制的 88 个调查员编号、91 个异画版本和 180 个简中卡面。原画来源 https://anofelis.com/gallery，作者说明 https://anofelis.com/about。卡框、角色和原卡文的权利归 Fantasy Flight Games 及相应权利人所有。 可下载供个人牌桌使用。公开提供下载不授予再分发许可。",
+        "en": "Unofficial community alternate-art pack published with permission. Includes 88 investigator card IDs, 91 variants, and 180 Chinese card faces featuring artwork by Anofelis. Artwork: https://anofelis.com/gallery. Artist: https://anofelis.com/about. Rights to the card frames, characters, and original card text remain with Fantasy Flight Games and their respective rights holders. Available for personal tabletop use. Public download does not grant redistribution rights."
+      },
+      "kind": "alt-art",
+      "mount": "alt-art/anofelis-investigators-zh",
+      "version": "1.0.0",
+      "digest": "sha256:515ced61a006aed914c53ff258d01224ae037e43f4a8ce3431a9c2460bae04a2",
+      "fileSha256": "sha256:ba43d28b94e45512be14c9ec3ac6b7ee75aa3828fd543ce764c7123241453c12",
+      "size": 47943903,
+      "fileCount": 181,
+      "download": "packs/altart.anofelis-investigators-zh.pack",
+      "cover": "previews/altart.anofelis-investigators-zh/covers/altart.anofelis-investigators-zh.webp",
+      "portraits": [],
+      "previews": [
+        "previews/altart.anofelis-investigators-zh/covers/altart.anofelis-investigators-zh.webp",
+        "previews/altart.anofelis-investigators-zh/zh/cards/official/and/60351.webp",
+        "previews/altart.anofelis-investigators-zh/zh/cards/official/and/60351b.webp",
+        "previews/altart.anofelis-investigators-zh/zh/cards/official/aof/90081.webp",
+        "previews/altart.anofelis-investigators-zh/zh/cards/official/aof/90081b.webp",
+        "previews/altart.anofelis-investigators-zh/zh/cards/official/aon/90008.webp",
+        "previews/altart.anofelis-investigators-zh/zh/cards/official/aon/90008b.webp",
+        "previews/altart.anofelis-investigators-zh/zh/cards/official/blbe/89001.webp"
+      ],
+      "tags": [
+        "alt-art",
+        "investigator",
+        "homebrew",
+        "zh-CN",
+        "anofelis"
+      ]
+    },
     {
       "id": "bangdream-avemujica",
       "title": {

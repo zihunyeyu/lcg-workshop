@@ -4,7 +4,7 @@
     "zh": "LCG 社区创意工坊",
     "en": "LCG Community Workshop"
   },
-  "updatedAt": "2026-12-19T19:52:15.725Z",
+  "updatedAt": "2026-12-20T22:26:56.853Z",
   "games": [
     {
       "slug": "arkham-horror-lcg",
@@ -22,15 +22,15 @@
         "https://raw.githubusercontent.com/zihunyeyu/lcg-workshop/main/games/arkham-horror-lcg/",
         "https://zihunyeyu.github.io/lcg-workshop/games/arkham-horror-lcg/"
       ],
-      "packCount": 3,
+      "packCount": 4,
       "logicCount": 0,
-      "cover": "games/arkham-horror-lcg/previews/bangdream-avemujica/covers/bangdream-avemujica.webp",
+      "cover": "games/arkham-horror-lcg/previews/altart.anofelis-investigators-zh/covers/altart.anofelis-investigators-zh.webp",
       "tags": [
         "arkham-horror-lcg",
         "homebrew",
         "zh-CN"
       ],
-      "updatedAt": "2026-12-19T19:52:15.725Z"
+      "updatedAt": "2026-12-20T22:26:56.853Z"
     }
   ]
 }
