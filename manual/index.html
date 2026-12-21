@@ -34,7 +34,7 @@ input, button { font: inherit }
 <h1>ArkhamCore MOD 制作手册</h1>
 <p>按你想在游戏中加入的内容选择章节。各章使用虚构牌和合成局面，章节内的链接可以离线打开。准备开始前，先阅读<a href="#development">独立开发与交付</a>并导出最小开发包。</p>
 <h2 id="tasks">按制作任务浏览</h2>
-<ul><li><a href="#task-investigator">调查员</a> · <a href="#task-player">玩家牌</a></li><li><a href="#task-scenario">独立冒险</a> · <a href="#task-campaign">战役</a> · <a href="#task-combination">组合战役</a></li><li><a href="#task-art">异画与静态资源</a> · <a href="#task-rule">规则扩展</a> · <a href="#task-translation">翻译</a></li><li><a href="#api">完整 API 索引</a> · <a href="#development">独立开发与交付</a> · <a href="#guide-常见故障">常见故障</a></li></ul>
+<ul><li><a href="#task-investigator">调查员</a> · <a href="#task-player">玩家牌</a></li><li><a href="#task-scenario">独立冒险</a> · <a href="#task-campaign">战役</a> · <a href="#task-combination">组合战役</a></li><li><a href="#task-art">异画与静态资源</a> · <a href="#cover-troubleshooting">封面排障</a> · <a href="#task-rule">规则扩展</a> · <a href="#task-translation">翻译</a></li><li><a href="#api">完整 API 索引</a> · <a href="#development">独立开发与交付</a> · <a href="#guide-常见故障">常见故障</a></li></ul>
 <h2 id="task-investigator">调查员</h2>
 <p><strong>能做什么与游戏入口。</strong> 定义调查员正背面、能力、随身牌和开局额外设置。启用对应玩家包后，在新游戏向导选择调查员及牌组，再在桌上触发能力。牌组由外部工具导入，测试可使用合成预设。</p>
 <p><strong>最小起点。</strong> 用<a href="#guide-先做一张能打出的牌">能打出的第一张牌</a>的记录员确认基础属性和旧印，再换成<a href="#reference-调查员的可选响应">带可选响应的记录员</a>。</p>
@@ -60,7 +60,15 @@ input, button { font: inherit }
 <p><strong>最小起点。</strong> 使用<a href="#guide-逻辑包与静态资源包分离导入及分发">资源清单示例与工具</a>。以你有权分发的一张合成卡面为例，从 <code>assets/cards/</code> 开始；故事使用对应类别的 <code>covers/</code>、<code>encounter-sets/</code>。</p>
 <p><strong>制作与启用。</strong> <code>manifest.json</code> 声明内容身份与挂载契约；<code>asset-manifest.json</code> 列出版本、挂载前缀、文件和摘要，牌面关联按支持的卡号与版本字段。以 <code>tools/mod-assets.mjs manifest</code> 生成清单，<code>split</code> 产出逻辑与静态两部分，<code>verify</code> 校验归档。资源安装到桌面指定的资源目录，逻辑由受信宿主单独启用。使用故事封面、图标和卡图各自的白名单路径。</p>
 <p><strong>回归与交付。</strong> 对比启用、缺图回退、版本和摘要不符；用另一席确认私有牌仍无正面，同时保留获准数量。归档中排除脚本、隐私数据和未获许可的素材，附工具校验结果和来源说明。<a href="#localimages">LocalImages</a> · <a href="#cardinfo">CardInfo</a></p>
-<p><strong>发布封面。</strong> 包清单可选填 <code>cover: &quot;covers/hero.webp&quot;</code>。相对路径须指向同一资源包已索引的文件，支持 AVIF、JPEG、PNG、WebP，最大 8 MiB。纯规则和翻译 MOD 可用与逻辑声明相同 ID 和版本的独立封面资源包，仅静态资源清单采用 <code>kind: &quot;investigator&quot;</code>。执行 <code>node tools/mod-assets.mjs manifest &lt;mod-dir&gt; --kind investigator --write</code> 生成静态声明。普通包可省略封面，继续使用桌面已有的回退图；故事型资源仍按其分类满足原有素材校验。</p>
+<h3 id="cover-troubleshooting">声明封面与显示顺序</h3>
+<p><strong>准备包封面。</strong> 在 MOD 的 <code>manifest.json</code> 中填 <code>&quot;cover&quot;: &quot;covers/hero.webp&quot;</code>，文件放在 <code>assets/covers/hero.webp</code>。生成的 <code>asset-manifest.json</code> 会把同一相对路径写入 <code>cover</code> 和 <code>files</code>；<code>schema</code>、<code>digest</code> 由工具生成。核对文件名大小写和分型允许的目录。封面支持 AVIF、JPEG（<code>.jpg</code> 或 <code>.jpeg</code>）、PNG、WebP，包封面与归档抽取单张最多 8 MiB。故事资源仍须满足该分型的素材规则。</p>
+<p>纯规则和翻译 MOD 也可带封面。保持逻辑清单原有的 <code>kind</code>（如 <code>rules</code>），仅静态资源按 <code>investigator</code> 分型。执行 <code>node tools/mod-assets.mjs manifest &lt;mod-dir&gt; --kind investigator --write</code>，或用 <code>split &lt;mod-dir&gt; --kind investigator --out &lt;输出目录&gt; --pack</code> 分出逻辑与静态制品。启用逻辑 MOD，确认其同 ID、同版本的封面资源包已挂载。纯封面归档用于给对应的逻辑条目供图，工坊不会将它另外列作调查员商品。</p>
+<table><thead><tr><th scope="col">页面</th><th scope="col">选取与回退顺序</th></tr></thead><tbody><tr><td>全部内容包中的系列</td><td>先取与系列 <code>cycle.code</code> 同 ID、且 series 相符或未填的有效挂载封面。其次取明确声明 <code>series: cycle.code</code> 且唯一的封面。再依次使用战役的 <code>art.cover</code>、首位调查员的肖像和系列 ID 占位。</td></tr><tr><td>全部内容包中的子包</td><td>只取与 <code>pack.code</code> 同 ID、且 series 与所属系列相符或未填的有效挂载封面。若无有效声明，子包省略缩略图。</td></tr><tr><td>本地内置工坊的归档条目</td><td>先取有效的归档 <code>manifest.cover</code>，再依内置排序查 <code>covers/</code>，随后取肖像（优先正面）及卡面。逻辑条目查同 ID、同版本且已挂载的声明。</td></tr><tr><td>公开工坊</td><td>发布索引分别声明封面 <code>cover</code> URL 与详情 <code>previews</code>。图片文件要随公开站点或批准的镜像提供。归档内的相对路径须先经构建工具抽取或另行配置公开 URL。</td></tr></tbody></table>
+<p><strong>封面不出现时。</strong> 本机先核对 <code>asset-manifest.json</code> 中 <code>cover</code> 是否确实在 <code>files</code>，然后对照实际挂载、同包 ID、版本、<code>series</code> 和归档校验结果。如果系列存在多个同级候选，配置唯一且明确归属的封面。只看到子包名称时，检查子包自己的声明。仅本地解包成功，无从证明公开预览可读取。</p>
+<p>公开工坊若报预览失败，先检查所选目录源和索引中实际发布的 <code>cover</code>、<code>previews</code>。用源站或已批准镜像目录下的公开 HTTPS 图片直链，不带账号、查询参数或片段。桌面预览走匿名跨域请求，服务须允许 CORS、直接成功返回且不重定向。检查地址确实返回对应格式的 MIME 和图像字节，排查登录页、404、损坏图片和超时。桌面的远端预览单张最多 <strong>5 MiB</strong>，请求限时 12 秒，即使图片满足本地归档的 8 MiB 上限，也应为公开预览导出较小版本。</p>
+<p><strong>安装已签名的逻辑包。</strong> 先通过受信来源获得候选，再解包到含 <code>manifest.json</code> 的本地目录。从 Core 源码根运行：</p>
+<pre><code>npm run mod -- install &lt;本地目录&gt; --mods-dir &lt;目标目录&gt; --pubkey &lt;审查过的公钥.pem&gt; --sig &lt;Base64URL签名值&gt;</code></pre>
+<p><code>--sig</code> 接收发布方提供的签名字符串。仓库地址、标签和包编号只用来定位下载来源。若发布方签名绑定了最低宿主 API 版本，另传相同的 <code>--min-host-api</code> 值。</p>
 <h2 id="task-rule">规则扩展</h2>
 <p><strong>能做什么与游戏入口。</strong> 将增益、究极试炼、变种规则、塔罗解读等作为受信原生规则注册。玩家在支持该扩展的开局配置里选择精确版本；内容所需的内部扩展由宿主登记。</p>
 <p><strong>最小起点。</strong> <a href="#guide-原生规则扩展">原生规则扩展</a>说明可注册的时点。完整源码树中 <code>node --test tests/engine-rule-extensions.test.mjs</code> 包含合成规则登记、开局及同窗用例。</p>
