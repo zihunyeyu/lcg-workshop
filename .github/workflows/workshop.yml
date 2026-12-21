@@ -70,9 +70,10 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf _site
-          mkdir -p _site/games
+          mkdir -p _site/games _site/manual
           cp .nojekyll index.html catalog.json _site/
           cp -r assets _site/assets
+          cp manual/index.html _site/manual/
           for dir in games/*; do
             name="$(basename "${dir}")"
             if [[ ! -d "${dir}" || "${name}" == _* || "${name}" == .* ]]; then

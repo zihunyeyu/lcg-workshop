@@ -55,6 +55,8 @@ Root multi-game catalog:
 
 ## Add a New MOD Pack / 添加新资源包
 
+[ArkhamCore MOD API 手册 / MOD API Manual](https://zihunyeyu.github.io/lcg-workshop/manual/)
+
 ### 1. Small Packs (`<= 50 MiB`) — Stored in Git
 1. Place `<pack>.pack` into `games/<slug>/packs/`.
 2. Add bilingual metadata under `packs.<id>` in `games/<slug>/meta.json`.

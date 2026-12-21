@@ -116,6 +116,11 @@ body {
   font-size: 1rem;
 }
 
+.hero__manual {
+  color: var(--gold-bright);
+  text-underline-offset: 0.2em;
+}
+
 .hero__meta {
   margin-top: 20px;
   display: flex;
