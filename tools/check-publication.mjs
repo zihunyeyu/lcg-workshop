@@ -9,15 +9,18 @@ const root = resolve(process.argv[2] ?? defaultRoot)
 const configRoot = resolve(process.argv[3] ?? defaultRoot)
 const repository = 'zihunyeyu/lcg-workshop'
 const shaPattern = /^sha256:[a-f0-9]{64}$/
-const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/
+const idPattern = /^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/
 const loginPattern = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/
 const releaseToken = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/
 const approvedAssociations = new Set(['OWNER', 'COLLABORATOR'])
 
 const readJson = (filename) => JSON.parse(readFileSync(filename, 'utf8'))
 const digest = (buffer) => 'sha256:' + createHash('sha256').update(buffer).digest('hex')
-const identity = (entry) =>
-  JSON.stringify([entry.game, entry.packId, entry.version, entry.sha256, entry.download])
+function identity(entry) {
+  const fields = [entry.game, entry.packId, entry.version, entry.sha256, entry.download]
+  if (entry.coverArchiveSha256 !== undefined) fields.push(entry.coverArchiveSha256)
+  return JSON.stringify(fields)
+}
 
 export function verifyReview(receipt, pull, reviews, reviewedReceipt, reviewedReport) {
   const same = (first, second) => first?.toLowerCase() === second?.toLowerCase()
@@ -254,9 +257,16 @@ async function main() {
     const packsDir = join(root, 'games', game.slug, 'packs')
     if (existsSync(packsDir)) {
       const accepted = new Set(feed.packs.map((pack) => pack.fileSha256))
+      const coverArchives = new Map(
+        feed.logic
+          .filter((pack) => pack.coverArchive)
+          .map((pack) => [pack.coverArchive.path, pack.coverArchive.sha256]),
+      )
       for (const item of readdirSync(packsDir, { withFileTypes: true })) {
         validatedArchivePaths.add('games/' + game.slug + '/packs/' + item.name)
-        if (!item.isFile() || !accepted.has(digest(readFileSync(join(packsDir, item.name))))) {
+        if (!item.isFile()) throw Error('Unlisted file in the public packs directory: ' + item.name)
+        const archiveSha = digest(readFileSync(join(packsDir, item.name)))
+        if (!accepted.has(archiveSha) && coverArchives.get('packs/' + item.name) !== archiveSha) {
           throw Error('Unlisted file in the public packs directory: ' + item.name)
         }
       }
@@ -283,6 +293,7 @@ async function main() {
         download: downloadForLogic(pack),
         remote: true,
         archive: pack.download,
+        coverArchiveSha256: pack.coverArchive?.sha256,
       })
     }
     for (const entry of entries) {
@@ -293,7 +304,8 @@ async function main() {
         typeof entry.download !== 'string' ||
         !entry.download ||
         typeof entry.sha256 !== 'string' ||
-        !shaPattern.test(entry.sha256)
+        !shaPattern.test(entry.sha256) ||
+        (entry.coverArchiveSha256 !== undefined && !shaPattern.test(entry.coverArchiveSha256))
       ) {
         throw Error('Missing or invalid publication identity for ' + JSON.stringify(entry))
       }

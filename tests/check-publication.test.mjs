@@ -133,7 +133,9 @@ test('publication CLI binds approvals to archives, release identities and separa
 
   function signedReview(publication, decision) {
     const { game, packId, version, sha256: digest, download } = publication
-    const identity = JSON.stringify([game, packId, version, digest, download])
+    const fields = [game, packId, version, digest, download]
+    if (publication.coverArchiveSha256) fields.push(publication.coverArchiveSha256)
+    const identity = JSON.stringify(fields)
     const base = 'reviews/' + game + '/' + packId + '/' + digest.slice(7) + '/' + sha256(identity).slice(7)
     const report = 'Synthetic independent review'
     const receiptBytes = Buffer.from(
@@ -208,4 +210,34 @@ test('publication CLI binds approvals to archives, release identities and separa
   rmSync(join(proposed, 'games/game/packs/DEVELOPMENT-TEST-ONLY--example.pack'))
   write(proposed, 'games/game/packs/example/development-test.json', '{}')
   verifyCli(/Private test marker/)
+  rmSync(join(proposed, 'games/game/packs/example'), { recursive: true })
+
+  const sourceRepo = 'https://github.com/example/demo'
+  const releaseTag = 'v0.1.0'
+  const download = sourceRepo + '/releases/download/' + releaseTag + '/demo.zip'
+  const coverBytes = Buffer.from('associated cover archive')
+  const coverPath = 'packs/example.pack'
+  const coverArchive = { path: coverPath, sha256: sha256(coverBytes) }
+  const logic = {
+    id: release.packId,
+    version: release.version,
+    sourceRepo,
+    releaseTag,
+    download,
+    artifactSha256: sha256(changed),
+    coverArchive,
+  }
+  write(proposed, 'games/game/' + coverPath, coverBytes)
+  writeJson(proposed, 'games/game/workshop.json', { packs: [], logic: [logic] })
+  const logicIdentity = {
+    ...release,
+    sha256: logic.artifactSha256,
+    download: JSON.stringify([sourceRepo, releaseTag, download]),
+  }
+  signedReview(logicIdentity, 'passed')
+  verifyCli(/Missing independent review receipt/, join(proposed, 'fake-network.mjs'))
+  signedReview({ ...logicIdentity, coverArchiveSha256: coverArchive.sha256 }, 'passed')
+  verifyCli(undefined, join(proposed, 'fake-network.mjs'))
+  write(proposed, 'games/game/' + coverPath, Buffer.from('unreviewed replacement cover'))
+  verifyCli(/Unlisted file in the public packs directory/, join(proposed, 'fake-network.mjs'))
 })

@@ -129,7 +129,11 @@ function renderTabs(games) {
       btn.classList.add('is-active');
     }
     const label = createEl('span', '', localized(game.title, 'zh'));
-    const count = createEl('span', 'game-tab__count', String(game.packCount ?? 0));
+    const count = createEl(
+      'span',
+      'game-tab__count',
+      String((game.packCount ?? 0) + (game.logicCount ?? 0)),
+    );
     btn.append(label, count);
     btn.addEventListener('click', () => {
       if (activeSlug !== game.slug) {
@@ -227,7 +231,9 @@ function renderPackCard(gameSlug, pack) {
   if (Number.isInteger(pack.fileCount)) {
     stats.appendChild(createEl('span', '', `${pack.fileCount} 文件`));
   }
-  stats.appendChild(createEl('span', '', formatBytes(pack.size)));
+  if (Number.isFinite(pack.size)) {
+    stats.appendChild(createEl('span', '', formatBytes(pack.size)));
+  }
   if (pack.kind) {
     stats.appendChild(createEl('span', '', pack.kind));
   }
@@ -241,7 +247,7 @@ function renderPackCard(gameSlug, pack) {
     body.appendChild(tags);
   }
 
-  const hashValue = pack.fileSha256 || pack.digest || '';
+  const hashValue = pack.fileSha256 || pack.artifactSha256 || pack.digest || '';
   const shaRow = createEl('div', 'pack-sha');
   const shaText = createEl('span', '', shortHash(hashValue));
   shaText.title = hashValue;
@@ -287,11 +293,12 @@ async function selectGame(slug) {
     renderChannelHeader(game, workshop);
     els.packGrid.innerHTML = '';
     const packs = Array.isArray(workshop.packs) ? workshop.packs : [];
-    if (packs.length === 0) {
+    const logic = Array.isArray(workshop.logic) ? workshop.logic : [];
+    if (packs.length + logic.length === 0) {
       els.packGrid.appendChild(createEl('div', 'empty-state', '该频道暂未收录资源包。'));
       return;
     }
-    for (const pack of packs) {
+    for (const pack of [...packs, ...logic]) {
       els.packGrid.appendChild(renderPackCard(game.slug, pack));
     }
   } catch (err) {
@@ -312,7 +319,10 @@ async function init() {
 
     els.siteTitle.textContent = localized(catalogData.title, 'zh') || 'LCG 社区创意工坊';
     const games = Array.isArray(catalogData.games) ? catalogData.games : [];
-    const totalPacks = games.reduce((sum, game) => sum + (game.packCount || 0), 0);
+    const totalPacks = games.reduce(
+      (sum, game) => sum + (game.packCount || 0) + (game.logicCount || 0),
+      0,
+    );
 
     els.metaGames.textContent = `${games.length} Games`;
     els.metaPacks.textContent = `${totalPacks} Packs`;

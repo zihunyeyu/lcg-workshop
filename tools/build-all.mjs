@@ -16,6 +16,7 @@ const ALLOWED_ADAPTERS = new Set(['arkham-pack-v1', 'generic-pack-v1']);
 const DEFAULT_GENERIC_EXTENSIONS = ['.pack', '.zip', '.ypk'];
 const RASTER_EXTS = new Set(['.avif', '.webp', '.png', '.jpg', '.jpeg']);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const PACK_ID_RE = /^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/;
 const BACK_PORTRAIT_RE = /b\.(?:avif|webp|png|jpe?g)$/i;
 
 const CATALOG_TITLE = {
@@ -231,8 +232,8 @@ function parseArkPack(filePath, fileName) {
   if (!manifest || typeof manifest !== 'object') {
     fail(`Missing manifest object in ${fileName}`);
   }
-  if (!manifest.id || typeof manifest.id !== 'string') {
-    fail(`Missing manifest.id in ${fileName}`);
+  if (typeof manifest.id !== 'string' || !PACK_ID_RE.test(manifest.id)) {
+    fail(`Invalid manifest.id in ${fileName}`);
   }
   if (isOfficialIdentifier(manifest.id) || isOfficialIdentifier(manifest.mount)) {
     fail(
@@ -266,7 +267,7 @@ function parseArkPack(filePath, fileName) {
     ) {
       fail(`Invalid entry bounds for "${rel}" in ${fileName}`);
     }
-    return { rel, offset, storedBytes, rawBytes, codec, crc32: crc32 >>> 0 };
+    return { rel, relRaw, offset, storedBytes, rawBytes, codec, crc32: crc32 >>> 0 };
   });
 
   return {
@@ -301,7 +302,35 @@ function extractEntryBytes(pack, entry, fileName) {
   return raw;
 }
 
-function selectPreviewAssets(entries) {
+function declaredCoverEntry(pack, fileName) {
+  const cover = pack.manifest.cover;
+  if (cover === undefined) return null;
+  const validPath =
+    typeof cover === 'string' &&
+    cover.length <= 1024 &&
+    !/[\x00-\x1f\x7f\\?#%]/.test(cover) &&
+    !/^[a-zA-Z]:/.test(cover) &&
+    cover.includes('/') &&
+    cover
+      .split('/')
+      .every((part) => part.length > 0 && !part.startsWith('.') && !part.endsWith('.'));
+  if (!validPath || !isRasterPath(cover)) {
+    fail(`Invalid manifest.cover in ${fileName}: expected a package-relative raster image path`);
+  }
+  const matches = pack.entries.filter((entry) => entry.rel === cover);
+  if (
+    matches.length !== 1 ||
+    matches[0].relRaw !== cover ||
+    matches[0].rawBytes > MAX_PREVIEW_RAW_BYTES
+  ) {
+    fail(
+      `Invalid manifest.cover in ${fileName}: image must exist once in the pack and be at most 8 MiB`,
+    );
+  }
+  return matches[0];
+}
+
+function selectPreviewAssets(entries, declaredCover) {
   const eligible = entries
     .filter((entry) => isRasterPath(entry.rel) && entry.rawBytes <= MAX_PREVIEW_RAW_BYTES)
     .sort((a, b) => a.rel.localeCompare(b.rel));
@@ -315,7 +344,9 @@ function selectPreviewAssets(entries) {
   let coverEntry = null;
   let coverPosition;
 
-  if (coverCandidates.length > 0) {
+  if (declaredCover) {
+    coverEntry = declaredCover;
+  } else if (coverCandidates.length > 0) {
     coverEntry = coverCandidates[0];
   } else if (selectedPortraits.length > 0) {
     coverEntry = selectedPortraits[0];
@@ -465,7 +496,7 @@ function resolveDownloadUrl(packId, fileName, packSize, metaEntry, gameSlug) {
   return `packs/${fileName}`;
 }
 
-function buildArkhamPacks(game, gameDir, metaPacks, previousPacksById, check, nowIso) {
+function buildArkhamPacks(game, gameDir, metaPacks, previousPacksById, check, nowIso, logic) {
   const packsDir = path.join(gameDir, 'packs');
   if (!fs.existsSync(packsDir)) {
     return { packs: [], errors: [] };
@@ -479,11 +510,32 @@ function buildArkhamPacks(game, gameDir, metaPacks, previousPacksById, check, no
   const packs = [];
   const errors = [];
   const seenIds = new Set();
+  const logicCovers = new Set();
 
   for (const fileName of fileNames) {
     const filePath = path.join(packsDir, fileName);
     const parsed = parseArkPack(filePath, fileName);
     const packId = parsed.manifest.id;
+    const explicitCover = declaredCoverEntry(parsed, fileName);
+    if (explicitCover && parsed.entries.length === 1) {
+      const owners = logic.filter(
+        (mod) =>
+          mod?.id === packId &&
+          typeof mod.version === 'string' &&
+          mod.version.length > 0 &&
+          mod.version === parsed.manifest.version,
+      );
+      if (owners.length !== 1 || logicCovers.has(packId)) {
+        fail(`Cover-only pack ${fileName} must match exactly one logic MOD ID and version`);
+      }
+      logicCovers.add(packId);
+      const previewDir = `@logic/${packId}`;
+      errors.push(...syncPreviews(gameDir, previewDir, parsed, fileName, [explicitCover], check));
+      owners[0].cover = `previews/${previewDir}/${explicitCover.rel}`;
+      owners[0].coverArchive = { path: `packs/${fileName}`, sha256: parsed.fileSha256 };
+      delete owners[0].coverPosition;
+      continue;
+    }
     if (seenIds.has(packId)) {
       fail(`Duplicate pack id "${packId}" in games/${game.slug}/packs/`);
     }
@@ -493,6 +545,7 @@ function buildArkhamPacks(game, gameDir, metaPacks, previousPacksById, check, no
     const download = resolveDownloadUrl(packId, fileName, parsed.size, metaEntry, game.slug);
     const { coverEntry, coverPosition, portraitEntries, previewEntries } = selectPreviewAssets(
       parsed.entries,
+      explicitCover,
     );
 
     const previewErrors = syncPreviews(
@@ -543,7 +596,15 @@ function buildArkhamPacks(game, gameDir, metaPacks, previousPacksById, check, no
     const previewsRoot = path.join(gameDir, 'previews');
     if (fs.existsSync(previewsRoot)) {
       for (const dirent of fs.readdirSync(previewsRoot, { withFileTypes: true })) {
-        if (dirent.isDirectory() && !seenIds.has(dirent.name)) {
+        if (dirent.name === '@logic' && dirent.isDirectory()) {
+          for (const logicPreview of fs.readdirSync(path.join(previewsRoot, '@logic'))) {
+            if (!logicCovers.has(logicPreview)) {
+              errors.push(
+                `Unexpected stale logic preview directory: previews/@logic/${logicPreview}`,
+              );
+            }
+          }
+        } else if (dirent.isDirectory() && !seenIds.has(dirent.name)) {
           errors.push(`Unexpected stale preview directory: previews/${dirent.name}`);
         }
       }
@@ -649,6 +710,11 @@ function buildAll({ root, check }) {
     const metaPacks = meta && typeof meta.packs === 'object' ? meta.packs : {};
     const logic = readJsonIfExists(path.join(gameDir, 'logic.json'), []);
     const logicList = Array.isArray(logic) ? logic : [];
+    for (const mod of logicList) {
+      if (mod?.coverArchive !== undefined) {
+        fail('Logic coverArchive is generated from a matching cover pack');
+      }
+    }
 
     const workshopPath = path.join(gameDir, 'workshop.json');
     const previousWorkshop = readJsonIfExists(workshopPath, null);
@@ -663,7 +729,7 @@ function buildAll({ root, check }) {
 
     const result =
       game.adapter === 'arkham-pack-v1'
-        ? buildArkhamPacks(game, gameDir, metaPacks, previousPacksById, check, nowIso)
+        ? buildArkhamPacks(game, gameDir, metaPacks, previousPacksById, check, nowIso, logicList)
         : buildGenericPacks(game, gameDir, metaPacks, previousPacksById, nowIso);
 
     errors.push(...result.errors);
@@ -722,7 +788,10 @@ function buildAll({ root, check }) {
       fs.writeFileSync(workshopPath, expectedWorkshopText, 'utf8');
     }
 
-    const firstCover = result.packs.find((pack) => Boolean(pack.cover))?.cover ?? null;
+    const firstCover =
+      result.packs.find((pack) => Boolean(pack.cover))?.cover ??
+      logicList.find((mod) => mod?.coverArchive)?.cover ??
+      null;
     catalogGames.push({
       slug: game.slug,
       title: game.title,

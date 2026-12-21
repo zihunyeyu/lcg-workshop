@@ -93,6 +93,12 @@ openssl pkeyutl -sign -rawin -inkey "$WORKSHOP_REVIEWER_KEY" -in "$WORKSHOP_REVI
 2. 若使用已审核的外部 HTTPS 归档，在 `packs.<id>.download` 填归档地址。CI 会对实际下载的字节计算 SHA-256。逻辑包在 `games/<slug>/logic.json` 中声明 `sourceRepo`、`releaseTag`、`download` 和 `artifactSha256`，归档须属于声明的 GitHub 仓库及发行标签。玩家需下载该归档，核对 `artifactSha256`，把解包后的 MOD 目录作为本地素材安装或交给 Core 的本地目录安装命令。当前命令不接受远程 GitHub 下载地址。
 3. 执行 `npm run build && npm test && npm run check`，CI 另执行 `npm run check:publication`。维护者从获准的 `main` 提交建立 `<game-slug>/<version>` 标签，现有 Actions 发布 GitHub Release。
 
+### 封面 / Covers
+
+资源包在自身清单中通过 `cover: "covers/selected.webp"` 指定归档内的位图。工坊提取归档中实际存在的同一路径（最大 8 MiB）；未显式指定时保留现有的 `covers/`、肖像、卡面排序回退。若同时用于桌面端远程预览，请控制在 5 MiB 以内。
+
+逻辑 MOD 可提交一个只含指定封面的独立资源归档，资源清单的 `id` 与 `version` 须精确匹配唯一逻辑条目。工坊从中生成唯一逻辑条目的封面，其余发布与安装信息仍由逻辑条目声明。回执增加 `coverArchiveSha256`，取生成索引中的 `coverArchive.sha256`，计算发布标识摘要时在数组末尾追加该值。封面替换同样需要独立审阅。
+
 ### 仓库权限 / Repository Controls
 
 维护者在 GitHub 配置 `main` 必须走 PR，将 `validate-publication` 设为必要检查，要求合并前 PR 与 `main` 同步，并限制工作流、信任公钥和基线文件的更改。GitHub PR 作业只读，但分支规则还须保护工作流定义和检查来源，避免提议改写工作流后通过自设检查。可信 PR 作业使用目标分支原有脚本与配置；新增或轮换签发公钥须先单独审核并合并公钥登记，再由采用该公钥的包 PR 同步最新 `main`。团队可额外要求最新提交获得 GitHub 批准。限制发布标签创建、更新与删除，并把仓库写入、外部镜像和手动 Release 权限交给维护者。标签须指向已经通过必需校验、包含当前门禁的 `main` 提交。历史提交保留其原工作流，仓库标签规则及维护者负责阻止通过对历史提交新增标签走旧工作流。具有发布权限的维护者也须先完成同一审阅。公开仓库权限与外部站点由各自的管理者执行；CI 发布门禁作用于本工坊管理的发布路径和所验证的版本。

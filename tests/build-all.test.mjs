@@ -267,11 +267,78 @@ test('rejects official* packs by filename, manifest.id, or manifest.mount', (t) 
   }
 });
 
-
 test('rejects a development marker inside a workshop archive', (t) => {
   const root = makeTempRoot(t);
   createArkhamGameFixture(root, {
     files: [{ rel: 'nested/development-test.json', data: '{}' }],
   });
   assert.throws(() => runBuilder(root), /Rejected a private development-test marker/);
+});
+
+test('a valid declared cover takes priority over the sorted covers and portraits', (t) => {
+  const root = makeTempRoot(t);
+  const gameDir = createArkhamGameFixture(root, {
+    manifest: { cover: 'covers/最终版.webp' },
+    files: [
+      { rel: 'covers/a.webp', data: 'alphabetical-cover' },
+      { rel: 'covers/最终版.webp', data: 'declared-cover' },
+      { rel: 'portraits/001.jpg', data: 'portrait' },
+    ],
+  });
+  runBuilder(root);
+  const workshop = JSON.parse(fs.readFileSync(path.join(gameDir, 'workshop.json'), 'utf8'));
+  const pack = workshop.packs[0];
+  assert.equal(pack.cover, 'previews/sample-pack/covers/最终版.webp');
+  assert.equal(pack.coverPosition, undefined);
+  assert.equal(fs.readFileSync(path.join(gameDir, pack.cover), 'utf8'), 'declared-cover');
+  runBuilder(root, ['--check']);
+});
+
+test('rejects missing, unsafe, oversized or non-raster declared covers', (t) => {
+  const root = makeTempRoot(t);
+  for (const cover of ['covers/missing.webp', 'covers/../cover.png', 'covers/cover.svg']) {
+    createArkhamGameFixture(root, {
+      manifest: { cover },
+      files: [
+        { rel: 'covers/cover.png', data: 'cover' },
+        { rel: 'covers/cover.svg', data: '<svg></svg>' },
+      ],
+    });
+    assert.throws(() => runBuilder(root), /Invalid manifest.cover/);
+  }
+  createArkhamGameFixture(root, {
+    manifest: { cover: 'covers/large.webp' },
+    files: [{ rel: 'covers/large.webp', data: Buffer.alloc(8 * 1024 * 1024 + 1), codec: 1 }],
+  });
+  assert.throws(() => runBuilder(root), /at most 8 MiB/);
+});
+
+test('a cover-only resource archive belongs to the exact logic MOD ID and version', (t) => {
+  const root = makeTempRoot(t);
+  const gameDir = createArkhamGameFixture(root, {
+    manifest: { cover: 'covers/selected.webp' },
+    files: [{ rel: 'covers/selected.webp', data: 'logic-cover' }],
+  });
+  const logicPath = path.join(gameDir, 'logic.json');
+  writeJson(logicPath, [{ id: 'sample-pack', version: '0.1.1' }]);
+  assert.throws(() => runBuilder(root), /match exactly one logic MOD ID and version/);
+  writeJson(logicPath, [{ id: 'different-pack', version: '0.1.0' }]);
+  assert.throws(() => runBuilder(root), /match exactly one logic MOD ID and version/);
+
+  writeJson(logicPath, [{ id: 'sample-pack', version: '0.1.0', coverPosition: '50% 18%' }]);
+  runBuilder(root);
+  const workshop = JSON.parse(fs.readFileSync(path.join(gameDir, 'workshop.json'), 'utf8'));
+  assert.deepEqual(workshop.packs, []);
+  assert.equal(workshop.logic[0].cover, 'previews/@logic/sample-pack/covers/selected.webp');
+  assert.equal(workshop.logic[0].coverPosition, undefined);
+  assert.equal(workshop.logic[0].coverArchive.path, 'packs/sample-pack.pack');
+  assert.match(workshop.logic[0].coverArchive.sha256, /^sha256:[a-f0-9]{64}$/);
+  assert.equal(fs.readFileSync(path.join(gameDir, workshop.logic[0].cover), 'utf8'), 'logic-cover');
+  runBuilder(root, ['--check']);
+
+  writeJson(logicPath, [
+    { id: 'sample-pack', version: '0.1.0' },
+    { id: 'sample-pack', version: '0.1.0' },
+  ]);
+  assert.throws(() => runBuilder(root), /match exactly one logic MOD ID and version/);
 });
