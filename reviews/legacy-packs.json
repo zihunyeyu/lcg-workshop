@@ -1,0 +1,30 @@
+[
+  {
+    "game": "arkham-horror-lcg",
+    "packId": "altart.anofelis-investigators-zh",
+    "version": "1.0.0",
+    "sha256": "sha256:ba43d28b94e45512be14c9ec3ac6b7ee75aa3828fd543ce764c7123241453c12",
+    "download": "packs/altart.anofelis-investigators-zh.pack"
+  },
+  {
+    "game": "arkham-horror-lcg",
+    "packId": "bangdream-avemujica",
+    "version": "0.2.0",
+    "sha256": "sha256:7615d198632b3b1d2c550c81ac61b15f23c5a3c1a2c63f821dee6c43cdf7ef7d",
+    "download": "packs/bangdream-avemujica.pack"
+  },
+  {
+    "game": "arkham-horror-lcg",
+    "packId": "bangdream-mygo",
+    "version": "0.2.0",
+    "sha256": "sha256:3ed8235b5a4233a437cb789d8856080046e4f12badd98a53b38947d151940a57",
+    "download": "packs/bangdream-mygo.pack"
+  },
+  {
+    "game": "arkham-horror-lcg",
+    "packId": "player-card-ex-pack",
+    "version": "0.2.0",
+    "sha256": "sha256:ea635a81b3401537f1ad5a42b2c689d51dc8422769167a020c1cc2b89be06c23",
+    "download": "packs/player-card-ex-pack.pack"
+  }
+]

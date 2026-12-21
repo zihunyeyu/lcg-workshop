@@ -7,6 +7,7 @@ on:
     tags:
       - '*/*'
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +15,22 @@ permissions:
 
 jobs:
   validate:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate tag points to the approved main branch
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          git fetch origin refs/heads/main:refs/remotes/origin/main
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
@@ -30,9 +43,52 @@ jobs:
       - name: Verify generated catalogs and previews
         run: npm run check
 
+  validate-publication:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout trusted gate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: trusted
+          persist-credentials: false
+
+      - name: Checkout proposed data without executing it
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Verify independent MOD publication approval
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          candidate=trusted
+          if [[ '${{ github.event_name }}' == 'pull_request' ]]; then
+            candidate=candidate
+            if git -C "${candidate}" ls-files --stage | awk '$1 == "120000" || $1 == "160000" { found = 1 } END { exit !found }'; then
+              echo "Symbolic links and submodules are unsupported in workshop publication pull requests." >&2
+              exit 1
+            fi
+            npm --prefix trusted test
+            node trusted/tools/build-all.mjs --root "${candidate}" --check
+          fi
+          node trusted/tools/check-publication.mjs "${candidate}" trusted
+
   prepare-pages:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
-    needs: validate
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [validate, validate-publication]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -79,7 +135,17 @@ jobs:
             if [[ ! -d "${dir}" || "${name}" == _* || "${name}" == .* ]]; then
               continue
             fi
-            cp -r "${dir}" "_site/games/${name}"
+            mkdir -p "_site/games/${name}"
+            for public_file in workshop.json game.json meta.json logic.json; do
+              if [[ -f "${dir}/${public_file}" ]]; then
+                cp "${dir}/${public_file}" "_site/games/${name}/"
+              fi
+            done
+            for public_dir in packs previews; do
+              if [[ -d "${dir}/${public_dir}" ]]; then
+                cp -r "${dir}/${public_dir}" "_site/games/${name}/"
+              fi
+            done
           done
 
       - name: Upload Pages artifact
@@ -108,7 +174,7 @@ jobs:
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
-    needs: validate
+    needs: [validate, validate-publication]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -127,7 +193,7 @@ jobs:
             echo "Tag must follow <game-slug>/<version> format (got: ${TAG})" >&2
             exit 1
           fi
-          if [[ ! -d "games/${GAME_SLUG}" ]]; then
+          if [[ ! -f "games/${GAME_SLUG}/workshop.json" || ! "${GAME_SLUG}" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
             echo "Game directory not found: games/${GAME_SLUG}" >&2
             exit 1
           fi

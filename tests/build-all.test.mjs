@@ -266,3 +266,12 @@ test('rejects official* packs by filename, manifest.id, or manifest.mount', (t) 
     );
   }
 });
+
+
+test('rejects a development marker inside a workshop archive', (t) => {
+  const root = makeTempRoot(t);
+  createArkhamGameFixture(root, {
+    files: [{ rel: 'nested/development-test.json', data: '{}' }],
+  });
+  assert.throws(() => runBuilder(root), /Rejected a private development-test marker/);
+});

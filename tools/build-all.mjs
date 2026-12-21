@@ -100,6 +100,10 @@ function isOfficialIdentifier(value) {
   return typeof value === 'string' && value.trim().toLowerCase().startsWith('official');
 }
 
+function isDevelopmentTestFile(filename) {
+  return /^(?:\.?development-test\.json$|development-test-only--)/i.test(filename);
+}
+
 function isRasterPath(rel) {
   return RASTER_EXTS.has(path.posix.extname(rel).toLowerCase());
 }
@@ -245,6 +249,9 @@ function parseArkPack(filePath, fileName) {
     }
     const [relRaw, offset, storedBytes, rawBytes, codec, crc32] = tuple;
     const rel = normalizeRelPath(relRaw);
+    if (isDevelopmentTestFile(path.posix.basename(rel))) {
+      fail(`Rejected a private development-test marker in ${fileName}: ${rel}`);
+    }
     if (codec !== 0 && codec !== 1) {
       fail(`Unsupported codec ${codec} for entry "${rel}" in ${fileName}`);
     }
