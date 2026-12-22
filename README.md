@@ -55,7 +55,9 @@ Root multi-game catalog:
 
 ## Add a New MOD Pack / 添加新资源包
 
-[ArkhamCore MOD API 手册 / MOD API Manual](https://zihunyeyu.github.io/lcg-workshop/manual/)
+[ArkhamCore MOD 制作手册 / MOD Authoring Manual](https://zihunyeyu.github.io/lcg-workshop/manual/)
+
+手册提供制作入口、合成案例、SDK API 与交互演示，HTML 可保存到本地阅读。[AI 制作资料（llms.txt）](https://zihunyeyu.github.io/lcg-workshop/manual/llms.txt)
 
 ### 私下提交候选与独立审阅 / Private Review
 

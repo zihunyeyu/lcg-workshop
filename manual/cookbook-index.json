@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "recipes": [
+    {
+      "id": "lamp",
+      "title": "漏电的旧手电",
+      "mechanism": "行动与费用",
+      "summary": "先从手牌打出，再发动场上的副本。本次调查尚在进行时，卡已横置，补给已扣除。",
+      "api": [
+        "Ability.cost",
+        "Player.investigate"
+      ],
+      "anchor": "#recipe-lamp"
+    },
+    {
+      "id": "clerk",
+      "title": "话痨的档案管理员",
+      "mechanism": "条件响应",
+      "summary": "打出支援并结束回合。确认响应后才获得资源，也可以直接推进，此时不横置。",
+      "api": [
+        "Ability.when",
+        "Player.gainResources"
+      ],
+      "anchor": "#recipe-clerk"
+    },
+    {
+      "id": "letter",
+      "title": "写给凌晨的便笺",
+      "mechanism": "即时事件",
+      "summary": "手牌中打出事件，等 play 结算，观察资源和弃牌堆。干净的开局用来隔离费用与效果。",
+      "api": [
+        "CardScript.play",
+        "Player.gainResources"
+      ],
+      "anchor": "#recipe-letter"
+    },
+    {
+      "id": "move",
+      "title": "钟楼露台",
+      "mechanism": "地点钩子",
+      "summary": "首次揭示时取得资源，每次进入时发现线索。沿原路折返可对照两者的范围。",
+      "api": [
+        "SiteScript.whenRevealed",
+        "SiteScript.enter",
+        "Player.discoverClues"
+      ],
+      "anchor": "#recipe-move"
+    },
+    {
+      "id": "encounter",
+      "title": "倒响的钟声",
+      "mechanism": "遭遇与显现",
+      "summary": "从抽牌时机追到显现的资源损失，再观察本次抽到的诡计进入弃牌堆。",
+      "api": [
+        "EncounterScript.revelation",
+        "GameAPI.drawEncounter",
+        "Player.loseResources"
+      ],
+      "anchor": "#recipe-encounter"
+    }
+  ],
+  "revision": "76928e357364"
+}
